@@ -1,0 +1,10 @@
+{
+  "name": "medpulse-qnx",
+  "version": "1.0.0",
+  "description": "Deterministic surgical robotics & micro-infusion safety supervisor built for QNX 8.0 Neutrino RTOS",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT"
+}

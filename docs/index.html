@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedPulse QNX 8.0 — Surgical Robotics &amp; Infusion Safety Cockpit</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="cockpit-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-pulse" aria-hidden="true"></div>
+        <div>
+          <div class="brand-kicker">QNX 8.0 NEUTRINO RTOS · ROBOTICS &amp; MEDICAL SAFETY SUPERVISOR</div>
+          <h1>MedPulse QNX <span class="badge-rtos">SCHED_FIFO PRIO 60</span></h1>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <div class="status-pill" id="supervisorPill" data-mode="NOMINAL">
+          <span class="dot"></span>
+          <span id="supervisorModeText">NOMINAL</span>
+        </div>
+        <div class="latch-pill" id="latchPill" data-latched="false">
+          MOTOR_SAFE_LATCH: <strong id="latchStateText">DISENGAGED</strong>
+        </div>
+        <div class="clock-pill">
+          BUDGET &lt; 250 &mu;s · JITTER <strong id="headerJitter">29.4 &mu;s</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="control-strip" aria-label="Fault Injection and Verification Controls">
+      <div class="btn-group">
+        <button class="ctrl-btn active" id="btnNominal" data-mode="nominal">Nominal Operation</button>
+        <button class="ctrl-btn warn" id="btnDrift" data-mode="drift">Inject Sensor Drift</button>
+        <button class="ctrl-btn warn" id="btnJitter" data-mode="jitter">Inject Bus Jitter</button>
+        <button class="ctrl-btn danger" id="btnInterlock" data-mode="interlock">Trigger Occlusion Interlock</button>
+        <button class="ctrl-btn recover" id="btnRecovery" data-mode="recovery">Safe-State Recovery</button>
+      </div>
+      <div class="btn-group">
+        <button class="ctrl-btn ghost" id="btnToggleSelfTest" aria-expanded="false">
+          QNX C11 --self-test Transcript
+        </button>
+        <button class="ctrl-btn primary" id="btnExportReport">
+          Download Compliance Report (.md)
+        </button>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Real-Time Telemetry Metrics">
+      <article class="kpi-card">
+        <div class="kpi-label">TMR Voted Tip Force</div>
+        <div class="kpi-value"><span id="kpiForce">5.40</span> <small>N</small></div>
+        <div class="kpi-sub" id="kpiTmrStatus">TMR_NOMINAL_3_OF_3</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Surgical Actuator Torque</div>
+        <div class="kpi-value"><span id="kpiTorque">11.34</span> <small>N·cm</small></div>
+        <div class="kpi-sub">Limit 42.0 N·cm · Slew 6.5/tick</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Micro-Infusion Flow Rate</div>
+        <div class="kpi-value"><span id="kpiInfusion">42.0</span> <small>mL/h</small></div>
+        <div class="kpi-sub">Line Pressure <span id="kpiPressure">44.0</span> kPa</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Patient Vitals (ECG / SpO2)</div>
+        <div class="kpi-value"><span id="kpiHr">72</span> <small>BPM</small> · <span id="kpiSpo2">99</span><small>%</small></div>
+        <div class="kpi-sub">Cycle #<span id="kpiTick">0</span> · Compliance <span id="kpiCompliance">100.0</span>%</div>
+      </article>
+    </section>
+
+    <main class="main-grid">
+      <section class="panel canvas-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Deterministic Telemetry &amp; Vital Monitor Canvas</h2>
+            <p class="panel-sub">
+              60 FPS real-time surgical torque, micro-infusion flow, ECG/SpO2 trace &amp; QNX SCHED_FIFO partition latency bars
+            </p>
+          </div>
+          <div class="legend">
+            <span class="leg"><i class="sw teal"></i>Torque (N·cm)</span>
+            <span class="leg"><i class="sw sky"></i>Infusion (mL/h)</span>
+            <span class="leg"><i class="sw emerald"></i>ECG Lead II</span>
+            <span class="leg"><i class="sw amber"></i>SpO2 Pleth</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="telemetryCanvas" width="1120" height="540"></canvas>
+        </div>
+      </section>
+
+      <aside class="side-stack">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Triple Modular Redundancy (TMR) Voter</h2>
+            <span class="mini-tag" id="tmrSpreadTag">Spread 0.06 N</span>
+          </div>
+          <div class="tmr-channels">
+            <div class="tmr-ch" id="tmrChA">
+              <div class="tmr-ch-head"><span>Transducer CH-A</span><span class="ch-badge">ONLINE</span></div>
+              <div class="tmr-ch-val">5.40 N</div>
+            </div>
+            <div class="tmr-ch" id="tmrChB">
+              <div class="tmr-ch-head"><span>Transducer CH-B</span><span class="ch-badge">ONLINE</span></div>
+              <div class="tmr-ch-val">5.43 N</div>
+            </div>
+            <div class="tmr-ch" id="tmrChC">
+              <div class="tmr-ch-head"><span>Transducer CH-C</span><span class="ch-badge">ONLINE</span></div>
+              <div class="tmr-ch-val">5.37 N</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>QNX 8.0 Neutrino Partitions &amp; Event Log</h2>
+            <span class="mini-tag">IPC ChannelCreate</span>
+          </div>
+          <div class="partition-list" id="partitionList"></div>
+          <div class="event-log" id="eventLog" aria-live="polite"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="panel selftest-panel hidden" id="selfTestPanel">
+      <div class="panel-header">
+        <div>
+          <h2>QNX C11 &amp; ESM Verification Transcript (<code>./build/medpulse_qnx --self-test</code>)</h2>
+          <p class="panel-sub">Deterministic 7-case safety verification matrix covering TMR voting, PID slew bounds, jitter watchdog, and recovery key check</p>
+        </div>
+        <button class="ctrl-btn ghost" id="btnReRunSelfTest">Re-run Verification</button>
+      </div>
+      <pre class="transcript-box" id="selfTestTranscript"></pre>
+    </section>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
